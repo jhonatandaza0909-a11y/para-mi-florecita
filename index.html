@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi Florecita 💖</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: radial-gradient(circle, #1a001a, #000);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* CORAZONES DE FONDO */
+.heart {
+    position: absolute;
+    animation: fall linear infinite;
+    user-select: none;
+    pointer-events: none;
+}
+@keyframes fall {
+    from { transform: translateY(-10vh) rotate(0deg); opacity:1; }
+    to { transform: translateY(110vh) rotate(360deg); opacity:0; }
+}
+
+/* BOTÓN CENTRAL */
+.center-heart {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 110px;
+    cursor: pointer;
+    z-index: 5;
+    filter: drop-shadow(0 0 20px hotpink);
+    transition: transform 0.1s ease-out;
+}
+
+/* CONTENEDOR CARTA - Ajustado para texto largo */
+.card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: linear-gradient(135deg, #fff, #ffe6f0);
+    padding: 25px;
+    border-radius: 20px;
+    width: 85%;
+    max-width: 350px;
+    max-height: 70vh; /* Para que no se salga de la pantalla */
+    overflow-y: auto; /* Scroll por si el texto es muy largo */
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255, 0, 150, 0.6);
+    transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 10;
+    pointer-events: none;
+}
+.card.show {
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: all;
+}
+
+.lyric {
+    position: absolute;
+    top: 10%;
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    opacity: 0;
+    transition: 1s;
+    color: white;
+    text-shadow: 0 0 10px pink, 0 0 20px purple;
+}
+
+/* Personalización del scrollbar */
+.card::-webkit-scrollbar {
+    width: 5px;
+}
+.card::-webkit-scrollbar-thumb {
+    background: #d63384;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop>
+    <source src="cuco.mp3" type="audio/mpeg">
+</audio>
+
+<div id="lyric" class="lyric">Haz clic en el corazón...</div>
+<div class="center-heart" id="heart" onclick="startExperience()">💗</div>
+
+<div class="card" id="card">
+    <h2 style="color: #d63384; margin: 0 0 15px 0;">Para Ti, mi Florecita 💖</h2>
+    <p id="p1" style="color: #444; font-size: 15px; line-height: 1.5; text-align: justify;"></p>
+    <p id="p2" style="color: #d63384; font-weight: bold; margin-top: 15px;"></p>
+</div>
+
+<script>
+let started = false;
+const audio = document.getElementById("music");
+let ctx, analyser, dataArray, source;
+
+// Lluvia de corazones
+setInterval(() => {
+    let heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (15 + Math.random() * 20) + "px";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}, 250);
+
+function escribirTexto(texto, elemento, velocidad = 40) { // Velocidad ajustada
+    let i = 0;
+    elemento.innerHTML = "";
+    function escribir() {
+        if (i < texto.length) {
+            elemento.innerHTML += texto.charAt(i);
+            i++;
+            // Hacer scroll automático hacia abajo mientras escribe
+            document.getElementById("card").scrollTop = document.getElementById("card").scrollHeight;
+            setTimeout(escribir, velocidad);
+        }
+    }
+    escribir();
+}
+
+function startExperience() {
+    if(started) return;
+    started = true;
+
+    audio.play().catch(e => console.log("Revisa el archivo de música: ", e));
+    
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    source = ctx.createMediaElementSource(audio);
+    analyser = ctx.createAnalyser();
+    source.connect(analyser);
+    analyser.connect(ctx.destination);
+    analyser.fftSize = 64;
+    dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+    function animar() {
+        requestAnimationFrame(animar);
+        analyser.getByteFrequencyData(dataArray);
+        let avg = dataArray.reduce((a,b) => a + b) / dataArray.length;
+        let scale = 1 + (avg / 200);
+        document.getElementById("heart").style.transform = `translate(-50%, -50%) scale(${scale})`;
+        document.body.style.backgroundColor = `rgb(${avg/4}, 0, ${avg/2})`;
+    }
+    animar();
+
+    document.getElementById("card").classList.add("show");
+    document.getElementById("lyric").style.opacity = "1";
+    document.getElementById("lyric").innerText = "Te amo muchísimo";
+    
+    // Texto de la carta corregido y completo
+    const mensajeLargo = "Hola, gorda. Sé que me demoré con lo de la carta, pero fue porque no era capaz de hacer que funcionaran la canción y el corazón palpitando. Discúlpame por tardar tanto, jsjsj. ¡Ahora sí! Jsjs. Te amo... ¡uish! Eso, déjese coger que el muelazo se lo lleva. Gracias por estar conmigo, amor; aunque hayamos tenido muchísimas peleas, usted no se fue. La amo, se lo repetiría hasta millones de veces si usted tuviera la paciencia, jsjs. Y que ¿por qué la amo...? Porque siempre ha estado para mí, me hace reír y sentir bien a su lado. Aunque nuestras formas de amar sean muy diferentes, eso hace que sea única y muy distinta a los demás. Amo eso, amor; saber que los dos podemos estar juntos por nuestras locuras, pensamientos y comportamientos de niños... y hasta por nuestras peleas, jaja (¡PELIONA! Quiere pelear a cada rato, jums... >:( ). Por eso siento esta conexión tan grande; porque, aunque estamos empezando y aprendiendo, pienso que los dos —a pesar de ser muy diferentes— nos complementamos tanto usted a mí como yo a usted. ¡BESHO, MI GORDA! Más adelante le doy el corazoncito, amorcito, es que ya no tengo plata, JAJAJA. ¡TE AMO, MI FLORECITA! ❤";
+
+    escribirTexto(mensajeLargo, document.getElementById("p1"));
+
+    setTimeout(() => {
+        escribirTexto("LE VOY A MORDER LA PANZAAA JAJAJA uis eso le voy a dejar todos los dientes bien marcaditos :3 💓", document.getElementById("p2"));
+    }, 15000); // Aparece un poco después de que empiece el texto largo
+}
+</script>
+</body>
+</html>
